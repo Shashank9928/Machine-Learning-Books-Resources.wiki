@@ -9,10 +9,10 @@ Now when we know what NLP is, the question arises when is the idea behind  NLP, 
 And yes we need NLP, we use it in our day to day life regularly, It is a part of our life and most people do not even know about that.
 Like nowadays everybody uses Google assistance, Siri, Alexa, etc.
 
-The primary idea of NLP was to convert one human language to another human language, for example, turning the Russian language to English language using the brain of the Computers but after that, the thought of conversion of human language to computer language and vice-versa emerged, so that communication with the machine became easy.
+The primary idea of NLP was to convert one human language to another human language, for example, turning the Russian language into English language using the brain of the Computers but after that, the thought of conversion of human language to computer language and vice-versa emerged, so that communication with the machine became easy.
 
 ## How Does NLP Fit into the AI World?
-Now the question arisis Is NLP is really an part of morden AI era or not.
+Now the question arises Is NLP is a part of the modern AI era or not.
 
 ## NLP is Artificial Intelligence or Machine Learning or a Deep Learning.....?
 The words AI, NLP, and ML (machine learning) are sometimes used almost interchangeably. However, there is an order to the madness of their relationship.
@@ -62,9 +62,9 @@ One of the more prevalent, newer applications of NLP is found in Gmail's email c
 
 ## NLP is not Just About Creating Intelligent bots…
 
-NLP is a tool for computers to analyse, comprehend, and derive meaning from natural language in an intelligent and useful way. This goes way beyond the most recently developed chatbots and smart virtual assistants. In fact, natural language processing algorithms are everywhere from search, online translation, spam filters and spell checking.
+NLP is a tool for computers to analyse, comprehend, and derive meaning from natural language in an intelligent and useful way. This goes way beyond the most recently developed chatbots and smart virtual assistants. Natural language processing algorithms are everywhere from search, online translation, spam filters and spell checking.
 
-The new discovery of the use of graphical processing units (GPU) improved neural networks leads to having a large impact on the field of natural language processing.
+The discovery of the use of graphical processing units (GPU) improved neural networks leads to having a large impact on the field of natural language processing.
 NLP empowers computer programs to comprehend unstructured content by utilizing AI and machine learning to make derivations and give context to language, similarly as human brains do. 
 
 **Automatic Summarization**
@@ -92,19 +92,19 @@ Having an insight into what is happening and what people are talking about can b
 
 
 ## Widely used NLP Libraries
-1|  Natural Language Toolkit (NLTK)
+**1|  Natural Language Toolkit (NLTK)**
 NLTK is a leading platform for building Python programs to work with human language data. This library provides a practical introduction to programming for language processing. NLTK has been called “a wonderful tool for teaching and working in computational linguistics using Python,” and “an amazing library to play with natural language.”
 
-2| Gensim
+**2| Gensim**
 Gensim is a Python library for topic modelling, document indexing and similarity retrieval with large corpora. 
 A corpus is a large and structured set of machine-readable texts.
 
-3| polyglot
+**3| polyglot**
 Polyglot is a natural language pipeline that supports massive multilingual applications. The features include tokenisation, language detection, named entity recognition, part of speech tagging, sentiment analysis, word embeddings, etc.
 
 
-4| spaCy
-spaCy is a library for advanced Natural Language Processing in Python and Cython which comes with a number of interesting features. spaCy comes with pre-trained statistical models and word vectors, and currently supports tokenization for 49+ languages. 
+**4| spaCy**
+spaCy is a library for advanced Natural Language Processing in Python and Cython which comes with several interesting features. spaCy comes with pre-trained statistical models and word vectors, and currently supports tokenization for 49+ languages. 
 
-5| Scikit-learn
-It many NLP algorithmic tools to deal with text data along with machine learning algorithms for prediction.
+**5| Scikit-learn**
+It has many NLP algorithmic tools to deal with text data along with machine learning algorithms for prediction.
