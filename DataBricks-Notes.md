@@ -258,8 +258,418 @@ rdd_transformed.collect()  # Action to retrieve the results
   4. **Enable Adaptive Query Execution (AQE)**:
      - **Adaptive Query Execution** is a feature that optimizes query plans based on runtime metrics. AQE can detect data skew and automatically rebalance the partitions to avoid bottlenecks during execution.
 
+---
 
-Here’s a refined version of your notes on **Azure Data Lake Storage (ADLS)** and **Azure Key Vault Integration** in Azure Databricks:
+### **Logging Graphs in Databricks**
+
+To log and visualize graphs in Databricks, you can leverage tools like **Matplotlib**, **Seaborn**, or **Plotly** along with **MLflow** for tracking and logging the models and graphs.
+
+#### **Using Matplotlib or Seaborn**:
+You can generate and visualize graphs directly in your Databricks notebook using **Matplotlib** or **Seaborn**. Here's an example of how to plot a simple graph:
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Create sample data
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+# Plot the data
+plt.plot(x, y)
+
+# Display the plot
+plt.show()
+```
+
+#### **Logging Graphs with MLflow**:
+You can use **MLflow** to log your graphs in Databricks, so that they are available after the run completes. Here’s an example of how to log a graph using MLflow:
+
+```python
+import mlflow
+import mlflow.pyfunc
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Create sample data
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+# Plot the data
+plt.plot(x, y)
+
+# Save the plot
+plt.savefig("/dbfs/tmp/plot.png")
+
+# Start MLflow run
+with mlflow.start_run():
+    # Log the image file
+    mlflow.log_artifact("/dbfs/tmp/plot.png")
+    
+plt.show()
+```
+
+In this case, the graph is saved as an artifact and logged in MLflow for future reference.
+
+---
+
+### **Different Types of Clusters in Databricks**
+
+Azure Databricks supports several types of clusters, each designed for different use cases:
+
+1. **All-Purpose Clusters**:
+   - **Use Case**: General-purpose clusters for interactive data science and exploration.
+   - **Scalability**: They can auto-scale based on demand, and you can manually attach or detach notebooks.
+   - **Usage**: Ideal for notebooks, ad-hoc queries, data analysis, and exploratory tasks.
+
+2. **Job Clusters**:
+   - **Use Case**: Dedicated clusters for running scheduled or manual jobs.
+   - **Lifecycle**: These clusters are automatically terminated when the job is finished.
+   - **Usage**: Used for **automated jobs**, **scheduled batch processing**, or **ETL pipelines**. Ensures efficient resource utilization as the cluster is created on-demand.
+
+3. **High-Concurrency Clusters**:
+   - **Use Case**: Optimized for serving multiple users simultaneously.
+   - **Concurrency**: Supports multiple users working on the same cluster with isolation.
+   - **Usage**: Suitable for scenarios where multiple users need to query the same data or work concurrently in Databricks.
+
+4. **Single Node Clusters**:
+   - **Use Case**: Clusters that run on a single machine (driver only) without worker nodes.
+   - **Usage**: Used for development, testing, or small workloads where parallelism isn't necessary.
+
+---
+
+### **How to Add Libraries to a Cluster in Databricks**
+
+Databricks allows you to install **libraries** on a cluster either from **Maven**, **PyPI**, **CRAN**, or by directly uploading a **JAR/Wheel** file.
+
+#### **Step-by-Step to Add Libraries**:
+
+1. **Via the Databricks UI**:
+   - Navigate to **Clusters** in the Databricks workspace.
+   - Select the **cluster** where you want to install the library.
+   - Go to the **Libraries** tab and click **Install New**.
+
+   You’ll see several options to install libraries:
+   
+   - **PyPI**: To install Python libraries, you can search for packages directly from PyPI.
+     - Example: `pandas`, `numpy`, etc.
+   
+   - **Maven**: For Scala or Java libraries, you can provide the Maven coordinates.
+     - Example: 
+     ```
+     org.apache.hadoop:hadoop-aws:2.7.3
+     ```
+   
+   - **Upload**: You can also upload a **JAR** or **Python Wheel** file directly from your local machine.
+
+2. **Using Databricks CLI or API**:
+   You can also install libraries programmatically using the Databricks CLI or API.
+   
+   - Example CLI command to install a library:
+     ```bash
+     databricks libraries install --cluster-id <cluster-id> --pypi-package pandas
+     ```
+
+3. **Using a Notebook**:
+   You can install libraries within a notebook using `dbutils`:
+
+   ```python
+   dbutils.library.installPyPI("matplotlib")
+   dbutils.library.restartPython()  # Restart the Python interpreter to make the library available
+   ```
+
+#### **Cluster Restart**:
+After installing libraries, especially if they are new dependencies, you may need to **restart the cluster** to ensure that all libraries are correctly loaded. You can do this by navigating to the cluster page and clicking **Restart**.
+---
+
+### **Running Jobs in Parallel in Databricks**
+
+Azure Databricks allows parallel execution of jobs to optimize resource utilization and minimize runtime.
+
+- **Parallel Jobs**: 
+   - Databricks runs jobs in parallel by leveraging the cluster's distributed computing architecture.
+   - Each task (a subset of a job) is executed across multiple worker nodes.
+   - For parallel execution:
+     - Use **multiple notebooks** or scripts and run them simultaneously on different clusters.
+     - **Job Clusters**: For each job, spin up a separate cluster to ensure parallel processing without resource contention.
+   - **Example**:
+     If you're running ETL pipelines for different datasets, you can configure them as separate jobs and run them simultaneously on different clusters.
+
+- **Using `concurrent.futures` in Python**:
+   - You can leverage Python’s `concurrent.futures` to run parallel jobs within a notebook.
+   - Example:
+   ```python
+   from concurrent.futures import ThreadPoolExecutor
+
+   def job_1():
+       # code for job 1
+       pass
+
+   def job_2():
+       # code for job 2
+       pass
+
+   with ThreadPoolExecutor() as executor:
+       executor.submit(job_1)
+       executor.submit(job_2)
+   ```
+
+---
+
+### **Passing Parameters in Jobs**
+
+When scheduling a job, Databricks allows passing parameters via the **Job API**, **Databricks REST API**, or using **widgets** for manual runs in notebooks.
+
+1. **Using Databricks Widgets (for Notebooks)**:
+   - Widgets allow users to pass parameters when running notebooks interactively or via jobs.
+   - Example:
+     ```python
+     dbutils.widgets.text("input", "default_value")
+     input_val = dbutils.widgets.get("input")
+     ```
+
+2. **REST API or Jobs API**:
+   - You can pass parameters while submitting jobs using the Jobs REST API.
+   - Example payload for passing parameters:
+     ```json
+     {
+       "job_id": 1234,
+       "notebook_params": {
+         "input": "value"
+       }
+     }
+     ```
+
+3. **In the UI**:
+   - While scheduling a job, you can pass notebook parameters through the Databricks UI as well.
+
+---
+
+### **Databricks Runtime**
+
+- **Databricks Runtime** is a pre-configured environment that includes optimized libraries and configurations for running Spark jobs efficiently on Azure Databricks.
+
+- **Types of Runtimes**:
+  1. **Databricks Runtime**: Includes Apache Spark, libraries, and optimizations for general workloads.
+  2. **Databricks Runtime for ML**: Includes Spark and commonly used machine learning libraries like TensorFlow, Keras, Scikit-Learn, XGBoost, etc.
+  3. **Databricks Runtime for Genomics**: Optimized for genomics workloads with libraries like ADAM and Hail.
+
+- **Selecting Runtime**:
+   - When you create a cluster, you can specify the **Databricks Runtime Version**.
+   - Example: You might choose **Databricks Runtime 12.1 ML** for machine learning workloads.
+
+---
+
+### **Compute Resources in Databricks**
+
+Databricks offers several types of compute resources to handle diverse workloads, including:
+
+1. **Clusters**:
+   - **All-Purpose Clusters**: Interactive clusters for notebooks, ad-hoc queries, and data exploration.
+   - **Job Clusters**: Dedicated clusters spun up for running scheduled jobs.
+   - **High-Concurrency Clusters**: Used for serving multiple users concurrently with workload isolation.
+   - **Single Node Clusters**: Used for development or small workloads.
+
+2. **Databricks Compute**:
+   - Databricks leverages **Azure Virtual Machines (VMs)** as the underlying infrastructure for clusters.
+   - **Driver**: Manages the SparkContext and task scheduling.
+   - **Worker Nodes**: Execute the actual Spark tasks across partitions.
+
+---
+
+### **Job Scheduling in Databricks**
+
+- Databricks provides a **Job Scheduler** to automate the execution of notebooks, scripts, or JAR files.
+
+1. **Steps to Schedule Jobs**:
+   - Go to the **Jobs** tab in the Databricks workspace.
+   - Click **Create Job** and configure the job:
+     - Specify the **notebook** or **JAR file** to run.
+     - Choose the **cluster** (either existing or a new job cluster).
+     - Define the **schedule** (hourly, daily, weekly, etc.).
+     - Add **parameters** (optional) for notebook tasks.
+   
+2. **Job Triggers**:
+   - You can schedule jobs based on time (e.g., daily ETL tasks) or trigger them based on external conditions (e.g., completion of a data pipeline).
+
+3. **Chaining Jobs**:
+   - You can chain jobs where one job triggers another upon successful completion. This can be done via the **Jobs API** or within the Databricks UI by adding dependent tasks.
+
+4. **Monitoring and Alerts**:
+   - After scheduling, you can monitor job execution via the **Job Runs** page.
+   - Set up **alerts** to notify you upon job completion, success, or failure.
+
+
+---
+
+### **Slowness in Databricks: Causes and Remedies**
+
+1. **Causes of Slowness**:
+   - **Data Skew**: Uneven distribution of data across partitions or worker nodes.
+   - **Shuffle Operations**: Heavy shuffle operations due to wide transformations, leading to network bottlenecks.
+   - **Improper Partitioning**: Too few or too many partitions affecting parallelism.
+   - **Caching Issues**: Overuse of caching or improper persistence of data.
+   - **Cluster Configuration**: Insufficient memory or CPU allocation to clusters.
+   - **Expensive Operations**: Operations like `join`, `groupBy`, and `sort` can be costly without optimizations.
+   - **Large Dataset Reads**: Reading from external sources like ADLS or data lakes may add latency.
+
+2. **Remedies**:
+   - **Repartition Data**: Optimize the number of partitions using `repartition()` or `coalesce()` functions.
+   - **Broadcast Joins**: For small datasets, use `broadcast()` to avoid shuffles and improve join performance.
+   - **Caching and Persisting**: Use `cache()` or `persist()` to store intermediate results for reuse in multiple transformations.
+   - **Adaptive Query Execution (AQE)**: Enable AQE to adjust query plans based on data characteristics and avoid data skew.
+     ```python
+     spark.conf.set("spark.sql.adaptive.enabled", "true")
+     ```
+   - **Optimize Shuffle Partitions**: Set the right number of partitions based on cluster size.
+     ```python
+     spark.conf.set("spark.sql.shuffle.partitions", 200)
+     ```
+   - **Use Cluster Autoscaling**: Ensure the cluster auto-scales based on workload demands.
+   - **Monitor and Tune Jobs**: Use the Databricks job monitoring and Spark UI to identify bottlenecks.
+
+---
+
+### **Troubleshooting in Databricks**
+
+1. **Monitoring Job Performance**:
+   - Use the **Spark UI** to monitor and troubleshoot Spark jobs. It provides insights into task execution, memory usage, shuffle operations, and more.
+   - Look for tasks with **high duration** or **failed stages**.
+
+2. **Common Troubleshooting Areas**:
+   - **OOM Errors**: Out of Memory errors usually occur due to improper data partitioning or excessive caching. Increase cluster size or repartition data.
+   - **Job Failures**: Check logs for errors such as bad data formats, connection issues to external data sources (like ADLS), or insufficient permissions.
+   - **Slow Query Performance**: Use the **query execution plan** in the Spark UI to identify slow operations like shuffles, joins, or wide transformations.
+   - **Cluster Scaling Issues**: Use **autoscaling** to dynamically adjust the cluster size based on job load.
+
+3. **Remedies**:
+   - **Check Cluster Configuration**: Ensure the cluster has adequate memory and cores for the job. Also, use autoscaling for dynamic workloads.
+   - **Optimize Transformations**: Simplify transformations or use caching/persisting in complex jobs.
+   - **Use Alerts**: Set up alerts to monitor job failures and memory issues via the Databricks Job Scheduler.
+
+---
+
+### **Narrow and Wide Transformations in Spark**
+
+1. **Narrow Transformations**:
+   - **Definition**: Operations where the data required for processing can be derived from a single partition, no shuffling across partitions.
+   - **Examples**: `map()`, `filter()`, `flatMap()`, `union()`.
+   - **Performance**: These are more efficient since they avoid network shuffling.
+   - **Layman’s Example**: Imagine each worker in a factory working on a specific section of a product; they don’t need to interact with other workers while they work.
+
+2. **Wide Transformations**:
+   - **Definition**: Operations that require data to be redistributed across partitions, causing shuffles. The output of one partition depends on data from other partitions.
+   - **Examples**: `groupByKey()`, `reduceByKey()`, `join()`, `sort()`.
+   - **Performance**: These operations are expensive because they involve shuffling data across the network.
+   - **Layman’s Example**: If one worker has to send parts to another worker to complete a task, they would have to shuffle parts across the factory, which adds time and complexity.
+
+**Key Difference**:
+   - Narrow transformations don’t involve shuffling, while wide transformations involve shuffling data across multiple nodes, making them slower.
+
+---
+
+### **Databricks External Tables**
+
+1. **Definition**:
+   - External tables in Databricks are tables where the data resides outside of the Databricks environment, typically in **Azure Data Lake Storage (ADLS)** or other storage services.
+   - **External Table**: The data is stored in an external location, but the metadata is managed within Databricks.
+
+2. **Creating External Tables**:
+   - You can create an external table by pointing it to a file or directory in ADLS.
+   - Example SQL syntax:
+     ```sql
+     CREATE TABLE my_table
+     USING PARQUET
+     LOCATION 'abfss://mycontainer@myadls.dfs.core.windows.net/mydir';
+     ```
+
+3. **Use Cases**:
+   - Ideal for large datasets that do not fit into Databricks-managed tables.
+   - Data stored in ADLS or Blob storage can be queried using Databricks without needing to move it.
+
+4. **Performance Considerations**:
+   - Reading from external sources can introduce latency.
+   - Use caching for frequently accessed external tables to boost performance.
+
+---
+
+### **Still Data in Databricks**
+
+1. **Definition**: 
+   - **Still Data** refers to data that is **not changing frequently**, i.e., it remains relatively static over time.
+   
+2. **Usage in Databricks**:
+   - Still data is typically stored in **Parquet** or **Delta Lake** format for efficient querying.
+   - Since the data does not change frequently, it’s ideal for caching or materializing in long-running jobs to avoid recomputation.
+
+3. **Handling Still Data**:
+   - **Delta Lake**: Use Delta Lake to handle static data efficiently, with features like time-travel, data compaction, and ACID transactions.
+   - **Caching**: Cache still data in memory using the `cache()` or `persist()` functions to improve access times.
+
+---
+
+### **How to Log Graphs in Databricks**
+
+1. **Logging using Matplotlib/Seaborn**:
+   - You can create visualizations using Python libraries such as **Matplotlib** or **Seaborn** and log the output in Databricks notebooks.
+   - Example:
+     ```python
+     import matplotlib.pyplot as plt
+     import seaborn as sns
+
+     sns.set(style="darkgrid")
+     data = [1, 2, 3, 4, 5]
+     plt.plot(data)
+     plt.show()
+     ```
+
+2. **Logging with MLflow**:
+   - **MLflow** is integrated with Databricks, and you can log graphs as part of experiment runs.
+   - Example:
+     ```python
+     import mlflow
+     import mlflow.pyfunc
+     import matplotlib.pyplot as plt
+
+     mlflow.start_run()
+     data = [1, 2, 3]
+     plt.plot(data)
+     mlflow.log_figure(plt, "plot.png")
+     mlflow.end_run()
+     ```
+
+---
+
+### **Different Types of Clusters in Databricks**
+
+1. **All-Purpose Clusters**:
+   - For interactive use in notebooks, ad-hoc queries, and data exploration.
+   
+2. **Job Clusters**:
+   - Dedicated clusters for running scheduled jobs, with automatic termination after job completion.
+   
+3. **High-Concurrency Clusters**:
+   - Optimized for multiple users, offering workload isolation and resource management for interactive notebooks.
+   
+4. **Single Node Clusters**:
+   - For development or lightweight tasks, where all components (driver and executor) run on the same node.
+
+---
+
+### **How to Add Libraries to Clusters**
+
+1. **Via Databricks UI**:
+   - Navigate to the **Cluster** tab.
+   - Click on **Libraries** and select **Install New**.
+   - Choose between **PyPI**, **Maven**, **CRAN**, or uploading a library manually.
+
+2. **Using the Databricks CLI**:
+   - You can also use the CLI to install libraries programmatically on clusters.
+
+Example:
+```bash
+databricks libraries install --cluster-id <cluster-id> --pypi-package <library-name>
+```
 
 ---
 
