@@ -63,3 +63,71 @@
 1. **Broadcast Variables**: Use **broadcast variables** to avoid sending large datasets with every task. This helps minimize data transfer across nodes.
 2. **Avoiding Skew**: Data skew can impact performance. Use techniques like **salting** to handle skewed data in joins.
 3. **Tungsten Execution Engine**: Make sure you're using Spark's **Tungsten engine**, which optimizes memory management and CPU usage, providing better performance for transformations.
+
+---
+
+### **Broadcast Variable**
+
+- **Definition**: A **broadcast variable** in Spark allows you to cache a **read-only copy of data** on each worker node, avoiding the need to send the data with each task, which saves network bandwidth and improves performance for small datasets.
+  
+- **Detailed Explanation**:
+  - When a task is executed, the **driver** typically partitions the data and sends those partitions to different worker nodes. This works well for large datasets, but for smaller datasets, sending the same data repeatedly to each node can be inefficient.
+  - With **broadcast variables**, instead of partitioning the data, Spark sends a complete copy of the small dataset to every worker node **once**. This data is then **cached** in the memory of each node, making it readily available for all future tasks.
+
+- **Use Case**:
+  - When you have **small lookup tables** (e.g., dimension tables in joins), using a broadcast variable ensures that the lookup table is distributed to all nodes efficiently, reducing communication overhead.
+  - It’s especially useful in **broadcast joins**, where one dataset is small enough to fit into memory.
+
+- **How it Works**:
+  - The **driver** sends a serialized copy of the variable to all worker nodes.
+  - The workers store it in their local cache, so they don’t need to retrieve it again.
+
+- **Key Benefit**:
+  - It reduces the amount of data transferred across the network for small datasets, leading to better performance for operations involving joins with smaller datasets.
+
+---
+
+### **DataFrame Checkpointing**
+
+- **Definition**: Checkpointing is a **performance optimization** technique in Spark that involves saving the intermediate results of a DataFrame (or RDD) to a **storage directory**, typically on disk.
+  
+- **Purpose**:
+  - In Spark, actions trigger **recomputations** of all prior transformations. If there are hundreds of transformations, these are repeated each time an action is executed. Checkpointing helps by **materializing** the data at a certain point, so Spark doesn't need to recompute everything from the beginning.
+
+- **How it Works**:
+  - You can place a **checkpoint** after a certain number of transformations (e.g., at the 50th transformation out of 100). Once the data is checkpointed, when subsequent actions are performed, Spark starts from the **checkpointed result** (e.g., starting from the 51st transformation instead of recomputing from the 1st).
+
+- **Difference from Cache**:
+  - **Cache** stores the intermediate data in **memory**, while **checkpointing** stores it on **disk**. 
+  - **Cache** allows you to retrieve intermediate data, but checkpointing does not—you cannot access the data from earlier stages after a checkpoint is applied.
+  - **Cache** is volatile and data can be lost if the application crashes, whereas **checkpointing** persists data more permanently.
+
+- **Key Benefit**:
+  - It reduces recomputation and helps improve **fault tolerance**, as checkpointed data is stored on disk.
+
+---
+
+### **Data Skewness**
+
+- **Definition**: **Data skew** occurs when data is **unevenly distributed** across different partitions or nodes. This causes some nodes to process significantly more data than others, leading to **inefficient parallelism**.
+
+- **Problem**:
+  - In a distributed environment like Spark, data is ideally distributed evenly across partitions. When data is skewed, certain nodes finish processing their smaller partitions quickly, while others take longer due to larger partitions. This creates a **bottleneck**, as Spark’s parallel execution waits for all tasks to complete.
+
+- **Root Causes of Data Skew**:
+  - **Highly skewed keys** in a column, especially during **joins** or **groupBy** operations. For example, if one key in a join operation has far more records than others, this key's records will overwhelm a single partition.
+  - **Uneven data distributions** in general.
+
+- **How to Handle Data Skew**:
+  
+  1. **Salting the Skewed Column**:
+     - Salting involves adding a random value to the skewed key, artificially breaking up the data into smaller pieces. For example, instead of having all records with key “A” going to the same partition, you might have keys like “A_1”, “A_2”, etc., distributing them across multiple partitions.
+
+  2. **Skew-Hint in Spark SQL**:
+     - In **Spark 3.0+**, you can use **skew hints** to optimize skewed joins automatically by informing Spark of skewed keys.
+
+  3. **Use Broadcast Join**:
+     - If one dataset is small, you can use a **broadcast join**. This eliminates the need to shuffle the larger dataset and can reduce skew-related issues.
+
+  4. **Enable Adaptive Query Execution (AQE)**:
+     - **Adaptive Query Execution** is a feature that optimizes query plans based on runtime metrics. AQE can detect data skew and automatically rebalance the partitions to avoid bottlenecks during execution.
