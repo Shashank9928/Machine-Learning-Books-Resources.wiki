@@ -257,3 +257,103 @@ rdd_transformed.collect()  # Action to retrieve the results
 
   4. **Enable Adaptive Query Execution (AQE)**:
      - **Adaptive Query Execution** is a feature that optimizes query plans based on runtime metrics. AQE can detect data skew and automatically rebalance the partitions to avoid bottlenecks during execution.
+
+
+Here’s a refined version of your notes on **Azure Data Lake Storage (ADLS)** and **Azure Key Vault Integration** in Azure Databricks:
+
+---
+
+### **Azure Data Lake Storage (ADLS)**
+
+#### **Setting Up ADLS**:
+
+1. **Create a Resource Group**:
+   - In the **Azure portal**, first create a **resource group** that will contain your ADLS account. A resource group is a container that holds related resources for an Azure solution.
+   
+2. **Create an ADLS Gen2 Storage Account**:
+   - Once the resource group is created, go to the **Storage Accounts** section in the Azure portal.
+   - Select **Create**, choose your resource group, and select **Azure Data Lake Storage Gen2** for hierarchical storage.
+   - Provide a **unique name** for your storage account and choose the **region** and **performance level** (standard/premium) based on your requirements.
+
+3. **Create a Container in ADLS**:
+   - After the storage account is created, navigate to it, and select **Containers**.
+   - Create a **new container** where the data will be stored. Containers in ADLS are similar to folders and hold blobs (files).
+
+#### **Connecting ADLS to Azure Databricks**:
+
+You can connect Azure Databricks to ADLS using different methods, such as **Access Keys**, **Managed Identity**, or **Service Principal with Azure Active Directory**.
+
+1. **Using Access Key**:
+   - Go to your ADLS account in the Azure portal, and under **Access keys**, copy the **storage account key**.
+   - In Databricks, you can mount ADLS using this access key:
+   
+   ```python
+   dbutils.fs.mount(
+       source = "wasbs://<container>@<storage-account-name>.blob.core.windows.net",
+       mount_point = "/mnt/<mount-name>",
+       extra_configs = {"fs.azure.account.key.<storage-account-name>.blob.core.windows.net": "<access-key>"}
+   )
+   ```
+
+2. **Using Azure Active Directory (AAD)** with Service Principal:
+   - This method is more secure than using access keys and supports **fine-grained access control**.
+   - First, create a **Service Principal** in Azure Active Directory.
+   - Assign **Storage Blob Data Contributor** access to the service principal on the ADLS storage account.
+
+   ```python
+   configs = {
+     "fs.azure.account.auth.type": "OAuth",
+     "fs.azure.account.oauth.provider.type": "org.apache.hadoop.fs.azurebfs.oauth2.ClientCredsTokenProvider",
+     "fs.azure.account.oauth2.client.id": "<application-id>",
+     "fs.azure.account.oauth2.client.secret": "<service-principal-secret>",
+     "fs.azure.account.oauth2.client.endpoint": "https://login.microsoftonline.com/<directory-id>/oauth2/token"
+   }
+
+   dbutils.fs.mount(
+       source = "abfss://<container>@<storage-account-name>.dfs.core.windows.net/",
+       mount_point = "/mnt/<mount-name>",
+       extra_configs = configs
+   )
+   ```
+
+#### **Key Methods to Connect to ADLS**:
+
+- **Access Key**: Suitable for simple setups but less secure as you need to manage keys manually.
+- **Azure Active Directory with Service Principal**: More secure and preferred for enterprise solutions.
+- **Managed Identity**: If your Databricks cluster is associated with a managed identity, it can authenticate to ADLS without any explicit keys or secrets.
+
+---
+
+### **Azure Key Vault Integration with Databricks**
+
+#### **Why Use Azure Key Vault**:
+- **Key Vault** allows you to securely manage **API keys**, **secrets**, **certificates**, and other sensitive data.
+- Instead of hardcoding sensitive information (like API keys, storage access keys, or service principal credentials) in your Databricks notebooks, you can store them securely in **Azure Key Vault** and retrieve them at runtime.
+
+#### **Setting Up Azure Key Vault**:
+
+1. **Create an Azure Key Vault**:
+   - In the Azure portal, navigate to **Key Vaults** and create a new Key Vault resource.
+   - Once created, you can **add secrets** (such as API keys, storage account keys, or database credentials).
+
+2. **Set Up Databricks Secret Scopes**:
+   - In Databricks, you need to set up **secret scopes** that allow Databricks to retrieve credentials from the Key Vault.
+
+   To create a secret scope linked to Azure Key Vault:
+   
+   ```bash
+   databricks secrets create-scope --scope <scope-name> --scope-backend-type AZURE_KEYVAULT --resource-id <keyvault-resource-id> --dns-name https://<keyvault-name>.vault.azure.net
+   ```
+
+3. **Retrieve Secrets in Databricks**:
+   - Once the secret scope is created, you can retrieve the secrets from Azure Key Vault in your Databricks notebooks:
+
+   ```python
+   storage_account_key = dbutils.secrets.get(scope = "<scope-name>", key = "<secret-name>")
+   ```
+
+#### **Best Practices**:
+- Always store sensitive information such as **service principal secrets**, **storage keys**, or **database credentials** in **Azure Key Vault**.
+- Use **managed identities** wherever possible to avoid handling credentials directly.
+
+---
