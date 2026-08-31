@@ -1,5 +1,0 @@
-Artificial intelligence already powers many of our interactions today. When you ask Siri for directions or get recommendations on what to buy why to watch, these interactions are led by computer systems using large amounts of data to predict your needs.
-
-Just as electricity transformed almost everything 100 years ago, today I actually have a hard time thinking of an industry that I don’t think AI will transform in the next several years.
-
-Electricity changed how the world operated. It upended transportation, manufacturing, agriculture, health care. AI is poised to have a similar impact, he says. Information technology, web search, and advertising are already being powered by artificial intelligence. It decides whether we’re approved for a bank loan. It helps us order a pizza estimate our wait time, and even tell the driver where to deliver it. Other areas ripe for AI impact: fintech, logistics, health care, security, and transportation.
