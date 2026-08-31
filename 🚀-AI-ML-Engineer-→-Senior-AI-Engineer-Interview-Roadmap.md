@@ -779,7 +779,7 @@ Target:
 ============================================================
 
 ## 13.1 Agent Fundamentals
-- [ ] What is an AI agent?
+- [.] What is an AI agent?
 - [ ] Agent vs chatbot
 - [ ] Agent vs workflow
 - [ ] Tools
